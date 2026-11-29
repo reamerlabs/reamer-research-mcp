@@ -62,7 +62,7 @@ def _bars(data, base):
 
 def main():
     run_dir = Path(sys.argv[1])
-    spec = json.loads((run_dir / 'spec.json').read_text())
+    spec = json.loads((run_dir / 'spec.json').read_text(encoding='utf-8'))
     outcome = {'ok': False}
     out = io.StringIO()
     try:
@@ -100,8 +100,8 @@ def main():
         outcome.update(error_type=kind, error=str(e))
         if kind not in ('EvaluationLimit', 'ValueError', 'FileNotFoundError'):
             outcome['traceback'] = traceback.format_exc(limit=8)
-    (run_dir / 'stdout.txt').write_text(out.getvalue())
-    (run_dir / 'outcome.json').write_text(json.dumps(outcome, default=str))
+    (run_dir / 'stdout.txt').write_text(out.getvalue(), encoding='utf-8')
+    (run_dir / 'outcome.json').write_text(json.dumps(outcome, default=str), encoding='utf-8')
 
 
 if __name__ == '__main__':

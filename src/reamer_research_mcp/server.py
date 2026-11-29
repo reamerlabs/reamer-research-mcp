@@ -15,7 +15,7 @@ except ImportError:  # mcp 1.x
 
 from . import __version__, engine, support
 
-REFERENCE = Path(__file__).with_name('api_reference.md').read_text()
+REFERENCE = Path(__file__).with_name('api_reference.md').read_text(encoding='utf-8')
 
 INSTRUCTIONS = f"""\
 Reamer Research is a backtesting and live trading engine for Python and C++.
@@ -73,7 +73,7 @@ def _printed(d, limit=20):
     out = (d / 'stdout.txt')
     if not out.exists():
         return []
-    lines = out.read_text().splitlines()
+    lines = out.read_text(encoding='utf-8').splitlines()
     return lines[-limit:]
 
 
@@ -182,7 +182,7 @@ def _report(run_id):
     f = d / 'report.json'
     if not f.exists():
         raise ValueError(f'run {run_id} has no report; it did not finish')
-    return d, json.loads(f.read_text())
+    return d, json.loads(f.read_text(encoding='utf-8'))
 
 
 @server.tool()
@@ -218,7 +218,7 @@ def monte_carlo(run_id: str, simulations: int = 10000, seed: int = 0,
         d = engine.run_dir(run_id)
     except ValueError as e:
         return {'ok': False, 'error': str(e)}
-    spec = json.loads((d / 'spec.json').read_text())
+    spec = json.loads((d / 'spec.json').read_text(encoding='utf-8'))
     spec.update(monte_carlo_simulations=int(simulations), monte_carlo_seed=int(seed))
     _, mc_dir = engine.new_run_dir()
     outcome = engine.execute(mc_dir, spec, timeout_s)
@@ -238,7 +238,7 @@ def printed_output(run_id: str, limit: int = 200, offset: int = 0) -> dict:
     except ValueError as e:
         return {'ok': False, 'error': str(e)}
     f = d / 'console.jsonl'
-    lines = f.read_text().splitlines() if f.exists() else []
+    lines = f.read_text(encoding='utf-8').splitlines() if f.exists() else []
     if not lines:
         lines = _printed(d, 10 ** 9)
     limit = max(1, min(int(limit), 2000))

@@ -165,7 +165,7 @@ https://reamerlabs.com/docs/research-live
 The MCP server installs the engine with itself (`uvx reamer-research-mcp`).
 Without the server: `pip install reamer-research` (Python 3.9+), or
 `pip install "reamer-research[pandas]"` for DataFrames. Linux x86-64, macOS on
-Apple silicon, Windows through WSL2. No key or sign-up: it runs in Evaluation
+Apple silicon, Windows x64. No key or sign-up: it runs in Evaluation
 Mode. To use an engine in another environment, set `REAMER_PYTHON` to that
 environment's `python` in the server's config. The full kit
 (https://reamerlabs.com/download) adds the C++ wrapper, the C ABI, data

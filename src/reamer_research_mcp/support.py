@@ -40,7 +40,7 @@ LICENCE_PROBE = ('import json, reamer_research as rr\n'
 
 def _licence(python):
     try:
-        p = subprocess.run([python, '-c', LICENCE_PROBE], capture_output=True, text=True,
+        p = subprocess.run([python, '-c', LICENCE_PROBE], capture_output=True, encoding='utf-8', errors='replace',
                            timeout=30)
         return json.loads(p.stdout.strip().splitlines()[-1])
     except (OSError, subprocess.TimeoutExpired, ValueError, IndexError):
@@ -57,7 +57,7 @@ def _run_error(run_id):
     if not f.exists():
         return None
     try:
-        outcome = json.loads(f.read_text())
+        outcome = json.loads(f.read_text(encoding='utf-8'))
     except ValueError:
         return None
     if outcome.get('ok'):

@@ -13,10 +13,10 @@ byte.
 
 ## Workflow
 
-1. Check the engine: run `python3 -c "import reamer_research"` with the
-   Python the user works in. If it is missing, install it with
+1. Check the engine: run `python3 -c "import reamer_research"` (`python`
+   on Windows) with the Python the user works in. If it is missing, install it with
    `pip install reamer-research` (Linux x86-64, macOS on Apple silicon,
-   Windows through WSL2; Python 3.9+). No key or sign-up is needed.
+   Windows x64; Python 3.9+). No key or sign-up is needed.
 2. Read [reference.md](reference.md) before writing code.
 3. Write the strategy to a `.py` file in the user's project: an `on_bar(data)`
    function, a class with `on_bar(self, data)` and a `lookback` attribute, or

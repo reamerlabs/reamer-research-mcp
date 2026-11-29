@@ -41,7 +41,7 @@ straight from disk needs them inline, which is the default.
 The server installs the engine,
 [`reamer-research` from PyPI](https://pypi.org/project/reamer-research/), with
 itself: no download, key or sign-up. Linux x86-64, macOS on Apple silicon,
-Windows through WSL2. Add it in one of these ways.
+Windows x64. Add it in one of these ways.
 
 Claude Code plugin, which also adds a Reamer Research skill (needs
 [uv](https://docs.astral.sh/uv/)):

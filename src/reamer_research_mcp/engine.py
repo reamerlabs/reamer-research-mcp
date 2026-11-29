@@ -29,8 +29,8 @@ PROBE = ('import json, sys, reamer_research as rr; '
 
 NOT_FOUND = (
     'Reamer Research is not installed in any Python this server can find. '
-    'It installs with this server on Linux x86_64 and macOS on Apple Silicon '
-    '(Windows through WSL2); elsewhere it is not available. To use an existing install, '
+    'It installs with this server on Linux x86_64, macOS on Apple Silicon '
+    'and Windows x64; elsewhere it is not available. To use an existing install, '
     'run pip install reamer-research in that environment and set REAMER_PYTHON to its '
     "python (for example ~/venv/bin/python) in this MCP server's config."
 )
@@ -59,6 +59,12 @@ def _candidates():
 _found = None
 
 
+def _child_env():
+    # UTF-8 mode, so a strategy's prints and files read the same on Windows,
+    # whose default encoding is otherwise the ANSI code page.
+    return dict(os.environ, PYTHONUTF8='1')
+
+
 def find_engine(refresh=False):
     """(info dict, None) for the first interpreter with reamer_research, else (None, message)."""
     global _found
@@ -70,7 +76,8 @@ def find_engine(refresh=False):
             continue
         tried.append(py)
         try:
-            p = subprocess.run([py, '-c', PROBE], capture_output=True, text=True, timeout=60)
+            p = subprocess.run([py, '-c', PROBE], capture_output=True, encoding='utf-8',
+                               errors='replace', timeout=60, env=_child_env())
         except (OSError, subprocess.TimeoutExpired):
             continue
         if p.returncode == 0 and p.stdout.strip():
@@ -100,10 +107,11 @@ def execute(d, spec, timeout_s):
     info, err = find_engine()
     if err:
         return {'ok': False, 'error_type': 'EngineNotFound', 'error': err}
-    (d / 'spec.json').write_text(json.dumps(spec, indent=1))
+    (d / 'spec.json').write_text(json.dumps(spec, indent=1), encoding='utf-8')
     try:
         p = subprocess.run([info['python'], str(RUNNER), str(d)], capture_output=True,
-                           text=True, timeout=timeout_s, cwd=spec['working_dir'])
+                           encoding='utf-8', errors='replace', timeout=timeout_s, cwd=spec['working_dir'],
+                           env=_child_env())
     except subprocess.TimeoutExpired:
         return {'ok': False, 'error_type': 'Timeout',
                 'error': f'the backtest ran past {timeout_s} s and was stopped; '
@@ -112,9 +120,9 @@ def execute(d, spec, timeout_s):
     if not outcome_file.exists():
         return {'ok': False, 'error_type': 'RunnerFailed',
                 'error': (p.stderr or p.stdout or 'no output')[-2000:]}
-    outcome = json.loads(outcome_file.read_text())
+    outcome = json.loads(outcome_file.read_text(encoding='utf-8'))
     native = (p.stdout + p.stderr).strip()
     if native:  # lines the engine wrote straight to the process's stdout or stderr
-        with open(d / 'stdout.txt', 'a') as f:
+        with open(d / 'stdout.txt', 'a', encoding='utf-8') as f:
             f.write(native + '\n')
     return outcome
