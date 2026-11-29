@@ -75,6 +75,12 @@ def main():
         for key in ('lookback', 'start', 'end', 'ticker_config'):
             if spec.get(key) is not None:
                 kwargs[key] = spec[key]
+        # An app that serves run folders over http sets this, so the page
+        # fetches its bars from a file beside it rather than carrying them
+        # inline; a page opened from file:// cannot fetch, so it stays off.
+        if os.environ.get('REAMER_VIEWER_BARS_BESIDE') == '1' and \
+                'viewer_bars_beside' in inspect.signature(rr.backtest).parameters:
+            kwargs['viewer_bars_beside'] = True
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
             strategy = _load_strategy(Path(spec['strategy_file']), spec.get('strategy_name'))
             result = rr.backtest(strategy, _bars(spec['data'], base),

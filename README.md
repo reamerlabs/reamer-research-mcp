@@ -27,7 +27,10 @@ over stdio.
 Each backtest runs in its own process under the Python that has the engine,
 so anything a strategy prints stays out of the MCP connection. Runs are
 stored in `~/.cache/reamer-research-mcp/runs/` (`REAMER_MCP_RUNS` moves it),
-each with the full JSON report and the trade diagnostics page.
+each with the full JSON report and the trade diagnostics page. If you serve
+the runs folder over http, `REAMER_VIEWER_BARS_BESIDE=1` writes each run's
+bars to a file beside the page, so large runs open faster; a page opened
+straight from disk needs them inline, which is the default.
 
 ## Install
 
