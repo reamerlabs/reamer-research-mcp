@@ -39,7 +39,7 @@ straight from disk needs them inline, which is the default.
 ## Install
 
 The server installs the engine,
-[`reamer-research` from PyPI](https://pypi.org/project/reamer-research/), with
+[`reamer-py` from PyPI](https://pypi.org/project/reamer-py/), with
 itself: no download, key or sign-up. Linux x86-64, macOS on Apple silicon,
 Windows x64. Add it in one of these ways.
 
@@ -74,7 +74,7 @@ Without uv, `pip install reamer-research-mcp` and use `reamer-research-mcp`
 as the command.
 
 To use an engine you installed elsewhere instead (a virtual environment with
-`pip install reamer-research`, or the kit's wheel), point `REAMER_PYTHON` at
+`pip install reamer-py`, or the kit's wheel), point `REAMER_PYTHON` at
 that environment's Python:
 
 ```json
@@ -106,7 +106,7 @@ the same strategy files run unchanged.
 
 - [Reamer Research](https://reamerlabs.com/products/reamer-research)
 - [Documentation](https://reamerlabs.com/docs)
-- [The engine on PyPI](https://pypi.org/project/reamer-research/)
+- [The engine on PyPI](https://pypi.org/project/reamer-py/)
 - [Release page and the full kit](https://github.com/reamerlabs/reamer-research)
 - [Examples](https://github.com/reamerlabs/reamer-research-examples)
 
@@ -114,6 +114,6 @@ the same strategy files run unchanged.
 
 This server, the plugin and the skill are under the MIT licence. The engine
 is commercial software under the Reamer Labs Software License Agreement,
-installed from [PyPI](https://pypi.org/project/reamer-research/) as a dependency.
+installed from [PyPI](https://pypi.org/project/reamer-py/) as a dependency.
 
 Support: open an issue at [github.com/reamerlabs/reamer-research/issues](https://github.com/reamerlabs/reamer-research/issues), or email support@reamerlabs.com (best effort).

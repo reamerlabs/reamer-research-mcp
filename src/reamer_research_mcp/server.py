@@ -26,7 +26,7 @@ the on_bar data fields, the order functions and every setting. Costs default to
 zero, so pass the user's commission and spread in settings. Without a licence
 the engine runs in Evaluation Mode (one ticker, at most 30 days or 50,000 bars
 per backtest); a run past it returns an EvaluationLimit error naming the limit.
-The engine installs with this server from PyPI (reamer-research). If
+The engine installs with this server from PyPI (reamer-py). If
 engine_status reports it missing, pass on its error: it names the supported
 platforms and the REAMER_PYTHON setting.
 

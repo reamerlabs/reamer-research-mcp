@@ -1,6 +1,6 @@
 """Finds the Reamer Research engine and runs backtests through it.
 
-The engine is the reamer-research package from PyPI, a dependency of this
+The engine is the reamer-py package from PyPI, a dependency of this
 server, so `uvx reamer-research-mcp` installs both into one environment. Its
 interpreter is found in this order:
 
@@ -21,7 +21,7 @@ import uuid
 from pathlib import Path
 
 RUNNER = Path(__file__).with_name('_runner.py')
-PYPI = 'https://pypi.org/project/reamer-research/'
+PYPI = 'https://pypi.org/project/reamer-py/'
 PROBE = ('import json, sys, reamer_research as rr; '
          'print(json.dumps({"version": getattr(rr, "__version__", ""), '
          '"abi": getattr(rr, "REAMER_ABI_VERSION", None), "python": sys.executable, '
@@ -31,7 +31,7 @@ NOT_FOUND = (
     'Reamer Research is not installed in any Python this server can find. '
     'It installs with this server on Linux x86_64, macOS on Apple Silicon '
     'and Windows x64; elsewhere it is not available. To use an existing install, '
-    'run pip install reamer-research in that environment and set REAMER_PYTHON to its '
+    'run pip install reamer-py in that environment and set REAMER_PYTHON to its '
     "python (for example ~/venv/bin/python) in this MCP server's config."
 )
 

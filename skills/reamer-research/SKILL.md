@@ -15,7 +15,7 @@ byte.
 
 1. Call `engine_status` (reamer-research MCP server); the server installs the
    engine with itself. If it reports the engine missing, pass on its error.
-   Without the server, `pip install reamer-research`. Stop there if neither
+   Without the server, `pip install reamer-py`. Stop there if neither
    works.
 2. Read `api_reference` (or [reference.md](reference.md)) before writing code.
 3. Write the strategy to a `.py` file in the user's project: an `on_bar(data)`

@@ -20,7 +20,7 @@
       "environmentVariables": [
         {
           "name": "REAMER_PYTHON",
-          "description": "Path of a Python with reamer-research installed, to use it instead of the engine this server installs (for example one with a source build).",
+          "description": "Path of a Python with reamer-py installed, to use it instead of the engine this server installs (for example one with a source build).",
           "isRequired": false
         }
       ]
