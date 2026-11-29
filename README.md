@@ -23,6 +23,10 @@ over stdio.
 | `monte_carlo` | Resamples a run's per-trade returns into loss, ruin and drawdown statistics. |
 | `printed_output` | Every value the strategy printed, stamped with its bar's time. |
 | `open_trade_diagnostics` | Opens the run in visual trade diagnostics: each trade on its own bars, beside every value the strategy printed. |
+| `report_issue` | Opens a GitHub issue on [reamerlabs/reamer-research](https://github.com/reamerlabs/reamer-research/issues), written by your agent and filled in for you to review and submit. |
+| `email_support` | Opens a draft to support@reamerlabs.com in your mail app, for licence, billing or private questions. |
+
+Both support tools add the versions, the OS and whether the machine is licensed, plus a failed run's error when given its `run_id`. Neither sends anything, and neither includes licence keys, strategy code or data unless you write them in.
 
 Each backtest runs in its own process under the Python that has the engine,
 so anything a strategy prints stays out of the MCP connection. Runs are

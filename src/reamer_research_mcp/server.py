@@ -13,7 +13,7 @@ try:
 except ImportError:  # mcp 1.x
     from mcp.server.fastmcp import FastMCP as _Server
 
-from . import __version__, engine
+from . import __version__, engine, support
 
 REFERENCE = Path(__file__).with_name('api_reference.md').read_text()
 
@@ -29,6 +29,15 @@ per backtest); a run past it returns an EvaluationLimit error naming the limit.
 The engine installs with this server from PyPI (reamer-research). If
 engine_status reports it missing, pass on its error: it names the supported
 platforms and the REAMER_PYTHON setting.
+
+Support: when the user wants to report a bug, ask for a feature or contact
+Reamer Labs, or a problem looks like an engine fault rather than a strategy
+mistake, offer report_issue (a public GitHub issue) or email_support (private,
+for licences, billing or anything the user would rather not post). Write a
+clear title and a body with what they did, what they expected and what
+happened, plus a minimal strategy only if they agree, and show it to them
+before calling. Pass run_id when a run failed. Both tools only open a draft the
+user submits themselves; never put licence keys, API keys or their data in it.
 """
 
 server = _Server(name='reamer-research', instructions=INSTRUCTIONS)
@@ -257,6 +266,33 @@ def open_trade_diagnostics(run_id: str, open_browser: bool = True) -> dict:
         except Exception:
             opened = False
     return {'ok': True, 'path': str(page), 'url': page.as_uri(), 'opened': opened}
+
+
+def _client():
+    return os.environ.get('REAMER_MCP_CLIENT') or None
+
+
+@server.tool()
+def report_issue(title: str, body: str, run_id: Optional[str] = None,
+                 open_browser: bool = True) -> dict:
+    """Open a GitHub issue on reamerlabs/reamer-research, filled in for the
+    user to review and submit (it needs a GitHub account). For bugs and feature
+    requests the user is happy to make public. body is Markdown: what they did,
+    what they expected, what happened. run_id adds that failed run's error and
+    traceback. A diagnostics block (versions, OS, licensed or not; no keys,
+    code or data) is appended. Show the user the text before calling."""
+    return support.report_issue(title, body, run_id, _client(), open_browser)
+
+
+@server.tool()
+def email_support(subject: str, body: str, run_id: Optional[str] = None,
+                  open_browser: bool = True) -> dict:
+    """Open a draft email to support@reamerlabs.com in the user's mail app,
+    for them to review and send. For licences, billing, private questions or
+    users without a GitHub account. run_id adds that failed run's error and
+    traceback, and a diagnostics block (versions, OS, licensed or not; no keys,
+    code or data) is appended. Show the user the text before calling."""
+    return support.email_support(subject, body, run_id, _client(), open_browser)
 
 
 def main():
