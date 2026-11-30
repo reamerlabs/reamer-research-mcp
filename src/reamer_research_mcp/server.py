@@ -133,6 +133,7 @@ def backtest(strategy_file: str,
              end: Optional[int] = None,
              settings: Optional[dict[str, Any]] = None,
              ticker_config: Optional[dict[str, dict[str, Any]]] = None,
+             exogenous: Optional[dict[str, str]] = None,
              timeout_s: int = 600) -> dict:
     """Run a Reamer Research backtest.
 
@@ -147,6 +148,10 @@ def backtest(strategy_file: str,
     settings: rr.backtest settings such as initial_capital, commission_per_unit,
       spread, slippage, price_volatility, leverage, rng_seed. Costs default to 0.
     ticker_config: {ticker: {setting: value}} where one ticker's costs differ.
+    exogenous: {ticker: path to an .exo.bin sidecar} of non-price data (VIX,
+      earnings dates, sentiment, ...). on_bar reads the ticker's latest value at
+      or before each bar as data.exogenous(ticker), in bytes. Make a sidecar
+      with rr.write_exogenous(path, {time: value}); see api_reference.
 
     Returns the summary metrics and a run_id for closed_trades, monte_carlo,
     printed_output and open_trade_diagnostics."""
@@ -159,11 +164,16 @@ def backtest(strategy_file: str,
     if missing:
         return {'ok': False, 'error_type': 'FileNotFoundError',
                 'error': f'no data file at {", ".join(missing)}'}
+    exo = {t: _abs(p) for t, p in (exogenous or {}).items()}
+    missing = [p for p in exo.values() if not Path(p).is_file()]
+    if missing:
+        return {'ok': False, 'error_type': 'FileNotFoundError',
+                'error': f'no exogenous sidecar at {", ".join(missing)}'}
     run_id, d = engine.new_run_dir()
     spec = {'strategy_file': strategy_path, 'strategy_name': strategy_name, 'data': resolved,
             'working_dir': str(Path(strategy_path).parent), 'lookback': lookback,
             'start': start, 'end': end, 'settings': settings or {},
-            'ticker_config': ticker_config}
+            'ticker_config': ticker_config, 'exogenous': exo or None}
     outcome = engine.execute(d, spec, timeout_s)
     if not outcome.get('ok'):
         r = _failure(outcome, d)

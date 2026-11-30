@@ -72,7 +72,7 @@ def main():
         os.chdir(base)
         sys.path.insert(0, str(Path(spec['strategy_file']).parent))
         kwargs = dict(spec.get('settings') or {})
-        for key in ('lookback', 'start', 'end', 'ticker_config'):
+        for key in ('lookback', 'start', 'end', 'ticker_config', 'exogenous'):
             if spec.get(key) is not None:
                 kwargs[key] = spec[key]
         # An app that serves run folders over http sets this, so the page
@@ -98,7 +98,7 @@ def main():
     except Exception as e:  # reported to the client, never raised into the server
         kind = type(e).__name__
         outcome.update(error_type=kind, error=str(e))
-        if kind not in ('EvaluationLimit', 'ValueError', 'FileNotFoundError'):
+        if kind not in ('EvaluationLimit', 'ValueError', 'FileNotFoundError', 'KeyError'):
             outcome['traceback'] = traceback.format_exc(limit=8)
     (run_dir / 'stdout.txt').write_text(out.getvalue(), encoding='utf-8')
     (run_dir / 'outcome.json').write_text(json.dumps(outcome, default=str), encoding='utf-8')

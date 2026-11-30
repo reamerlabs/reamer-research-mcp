@@ -123,6 +123,14 @@ In Python, `rr.load_csv`, `rr.to_bars(df)`, `rr.write_bin` and
 `rr.read_bin` convert data. The full kit (https://reamerlabs.com/download)
 adds `python/fetchers/` for Alpaca and Databento bars.
 
+Non-price data (VIX, earnings dates, sentiment, a regime label) goes in an
+exogenous sidecar per ticker: `rr.write_exogenous('spy.exo.bin', {time: value})`,
+where a time is epoch seconds, a datetime or a date string (UTC) and a value is
+str, bytes or anything JSON. Pass `exogenous={'SPY': 'spy.exo.bin'}` to
+backtest; on_bar reads `data.exogenous('SPY')`, the latest value at or before
+the bar, in bytes (`json.loads` it if you wrote JSON). Stamp each value when it
+became available, not the date it describes, or the backtest sees it early.
+
 ## results
 
 `rr.backtest` returns a result. `print(result)` shows the headline table.
@@ -157,8 +165,10 @@ from the kit at https://reamerlabs.com/download.
 ## live
 
 The relay (`rr.Relay`) sends the orders `on_bar` returns to an open-source
-receiver that places them with your own broker. It needs a licence. See
-https://reamerlabs.com/docs/research-live
+receiver that places them with your own broker. It needs a licence. Live,
+the kit's `live/live_paper.py` gives `data.exogenous(ticker)` from the same
+sidecar (`--exogenous spy.exo.bin`), and `data.set_exogenous(ticker, time,
+value)` adds values as they arrive. See https://reamerlabs.com/docs/research-live
 
 ## install
 
