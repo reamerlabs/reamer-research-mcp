@@ -60,6 +60,45 @@ def _bars(data, base):
     return {ticker: resolve(p) for ticker, p in data.items()}
 
 
+def _per_ticker(data, report_path):
+    """Every ticker in the data, traded or not, with its trades, P&L, orders
+    and rejects, and the reasons orders were rejected, from the report."""
+    if isinstance(data, dict):
+        names = list(data)
+    else:
+        names = [Path(p).stem for p in ([data] if isinstance(data, str) else data)]
+    try:
+        report = json.loads(Path(report_path).read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return {'tickers': names}
+    rows = {t: {'trades': 0, 'wins': 0, 'net_pnl': 0.0, 'orders': 0, 'rejected': 0} for t in names}
+    for t in report.get('closed_trades') or []:
+        r = rows.setdefault(t.get('ticker'), {'trades': 0, 'wins': 0, 'net_pnl': 0.0, 'orders': 0,
+                                              'rejected': 0})
+        r['trades'] += 1
+        r['wins'] += float(t.get('net_pnl') or 0) > 0
+        r['net_pnl'] += float(t.get('net_pnl') or 0)
+    reasons = {}
+    for o in report.get('order_log') or []:
+        if o.get('status') == 'Modified':
+            continue
+        r = rows.get(o.get('ticker'))
+        if r is not None:
+            r['orders'] += 1
+        if o.get('status') == 'Rejected':
+            if r is not None:
+                r['rejected'] += 1
+            key = (o.get('ticker'), o.get('reject_reason') or 'rejected')
+            reasons[key] = reasons.get(key, 0) + 1
+    for r in rows.values():
+        r['net_pnl'] = round(r['net_pnl'], 6)
+        wins = r.pop('wins')
+        r['win_rate'] = round(wins / r['trades'], 4) if r['trades'] else None
+    return {'tickers': list(rows), 'per_ticker': rows,
+            'rejections': [{'ticker': t, 'reason': why, 'count': n}
+                           for (t, why), n in sorted(reasons.items(), key=lambda x: -x[1])][:20]}
+
+
 def main():
     run_dir = Path(sys.argv[1])
     spec = json.loads((run_dir / 'spec.json').read_text(encoding='utf-8'))
@@ -92,9 +131,8 @@ def main():
             if spec.get('monte_carlo_simulations'):
                 mc = result.monte_carlo(simulations=int(spec['monte_carlo_simulations']),
                                         seed=int(spec.get('monte_carlo_seed') or 0))
-        outcome.update(ok=True, summary=result.summary,
-                       tickers=sorted({t['ticker'] for t in result.closed_trades}),
-                       monte_carlo=mc)
+        outcome.update(ok=True, summary=result.summary, monte_carlo=mc,
+                       **_per_ticker(spec['data'], run_dir / 'report.json'))
     except Exception as e:  # reported to the client, never raised into the server
         kind = type(e).__name__
         outcome.update(error_type=kind, error=str(e))

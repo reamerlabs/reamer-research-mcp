@@ -168,7 +168,10 @@ The relay (`rr.Relay`) sends the orders `on_bar` returns to an open-source
 receiver that places them with your own broker. It needs a licence. Live,
 the kit's `live/live_paper.py` gives `data.exogenous(ticker)` from the same
 sidecar (`--exogenous spy.exo.bin`), and `data.set_exogenous(ticker, time,
-value)` adds values as they arrive. See https://reamerlabs.com/docs/research-live
+value)` adds values as they arrive. Since reamer-py 4.15.0 one strategy trades
+several tickers live on one clock, as in a backtest: several bar files, or
+symbols separated by commas with `--strategy`, and `--exogenous TICKER=PATH`
+once per ticker. See https://reamerlabs.com/docs/research-live
 
 ## install
 

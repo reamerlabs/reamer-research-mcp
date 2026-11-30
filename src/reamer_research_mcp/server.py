@@ -154,7 +154,10 @@ def backtest(strategy_file: str,
       with rr.write_exogenous(path, {time: value}); see api_reference.
 
     Returns the summary metrics and a run_id for closed_trades, monte_carlo,
-    printed_output and open_trade_diagnostics."""
+    printed_output and open_trade_diagnostics; tickers (every ticker in the
+    data, traded or not), per_ticker {ticker: trades, win_rate, net_pnl,
+    orders, rejected}, rejections (the commonest reasons orders were rejected,
+    per ticker) and the exogenous sidecars the run read."""
     strategy_path = _abs(strategy_file)
     if not Path(strategy_path).is_file():
         return {'ok': False, 'error_type': 'FileNotFoundError',
@@ -182,6 +185,8 @@ def backtest(strategy_file: str,
     head, rest = _summary(outcome)
     return {'ok': True, 'run_id': run_id, 'engine_version': outcome.get('engine_version'),
             'summary': head, 'other_metrics': rest, 'tickers': outcome.get('tickers'),
+            'per_ticker': outcome.get('per_ticker'), 'rejections': outcome.get('rejections'),
+            'exogenous': {t: Path(p).name for t, p in exo.items()} or None,
             'printed_output_tail': _printed(d, 10),
             'report_json': str(d / 'report.json'),
             'trade_diagnostics_html': str(d / 'trade-diagnostics.html')}
