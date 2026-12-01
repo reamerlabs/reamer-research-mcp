@@ -1,5 +1,5 @@
-"""MCP server for Reamer Research, a backtesting and live trading engine for
-Python and C++. It lets an MCP client run backtests, read closed trades, run
+"""MCP server for Reamer Research, the quant workstation built on a
+high-performance C++ core. It lets an MCP client run backtests, read closed trades, run
 Monte Carlo and open visual trade diagnostics with the engine installed on
 this machine."""
 import json
@@ -18,8 +18,8 @@ from . import __version__, engine, support
 REFERENCE = Path(__file__).with_name('api_reference.md').read_text(encoding='utf-8')
 
 INSTRUCTIONS = f"""\
-Reamer Research is a backtesting and live trading engine for Python and C++.
-A strategy is a Python file defining on_bar(data) as a function, a class or an
+Reamer Research is a quant workstation built on a high-performance C++ core;
+this server runs that core through its Python library. A strategy is a Python file defining on_bar(data) as a function, a class or an
 object. Write the strategy file first, then call backtest with its path and a
 data file (CSV or .bin). Read api_reference before writing a strategy; it has
 the on_bar data fields, the order functions and every setting. Costs default to

@@ -2,7 +2,7 @@
   "name": "reamer-research-skill",
   "displayName": "Reamer Research",
   "version": "0.1.3",
-  "description": "Write, backtest and port trading strategies with Reamer Research, a backtesting and live trading engine for Python and C++: the strategy API, the engine's rules, cost settings and porting guides for Backtrader, NautilusTrader and QuantConnect LEAN.",
+  "description": "Write, backtest and port trading strategies with Reamer Research, the quant workstation built on a high-performance C++ core, through its Python and C++ library: the strategy API, the engine's rules, cost settings and porting guides for Backtrader, NautilusTrader and QuantConnect LEAN.",
   "author": {
     "name": "Reamer Labs",
     "email": "support@reamerlabs.com",

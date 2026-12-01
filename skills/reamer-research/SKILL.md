@@ -1,12 +1,14 @@
 ---
 name: reamer-research
-description: Write, backtest and debug trading strategies with Reamer Research, a backtesting and live trading engine for Python and C++. Use when the user wants to backtest a strategy, port one from Backtrader, NautilusTrader or QuantConnect LEAN, check trades in visual trade diagnostics, run Monte Carlo, or mentions reamer_research or Reamer Research.
+description: Write, backtest and debug trading strategies with Reamer Research, the quant workstation built on a high-performance C++ core, through its Python and C++ library. Use when the user wants to backtest a strategy, port one from Backtrader, NautilusTrader or QuantConnect LEAN, check trades in visual trade diagnostics, run Monte Carlo, or mentions reamer_research or Reamer Research.
 ---
 
 # Reamer Research
 
-Reamer Research is a backtesting and live trading engine for Python and C++
-(`import reamer_research as rr`, or `#include <reamer_research.hpp>`). Each bar
+Reamer Research is a quant workstation built on a high-performance C++ core.
+This skill uses that core directly, as a Python library and a C++ header
+(`import reamer_research as rr` from `pip install reamer-py`, or
+`#include <reamer_research.hpp>`). Each bar
 is replayed as a seeded tick path, so stops, targets and limits fill inside
 the bar, and the same data, settings and seed give the same result to the
 byte.

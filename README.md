@@ -3,11 +3,21 @@
 <!-- mcp-name: io.github.reamerlabs/reamer-research-mcp -->
 
 An MCP server and Claude Code plugin for
-[Reamer Research](https://reamerlabs.com/products/reamer-research), a
-backtesting and live trading engine for Python and C++. Your AI assistant
-writes a strategy file, backtests it on your bars, reads every closed trade,
-runs Monte Carlo and opens the run in visual trade diagnostics, all on your
-own machine.
+[Reamer Research](https://reamerlabs.com/products/reamer-research).
+Reamer Research is a quant workstation built on a high-performance C++ core.
+Describe a strategy in plain English, and your AI agent writes it,
+backtests it and shows you every trade.
+
+This server brings the same C++ core into the MCP client you already use.
+Your AI assistant writes a strategy file, backtests it on your bars, reads
+every closed trade, runs Monte Carlo and opens the run in visual trade
+diagnostics, all on your own machine.
+
+For the full workstation, with the chat beside Strategy, Data, Analysis,
+Backtest, Trade diagnostics and Live tabs, install the app instead:
+`pip install reamer-research`, then `reamer-research`. It drives Claude
+Code, Codex, Gemini CLI, Cursor or OpenCode
+([app docs](https://reamerlabs.com/docs/research-app)).
 
 Works with Claude Code, Claude Desktop, Cursor and any client that speaks MCP
 over stdio.
@@ -105,9 +115,10 @@ the same strategy files run unchanged.
 ## Links
 
 - [Reamer Research](https://reamerlabs.com/products/reamer-research)
+- [The Reamer Research app](https://reamerlabs.com/docs/research-app)
 - [Documentation](https://reamerlabs.com/docs)
 - [The engine on PyPI](https://pypi.org/project/reamer-py/)
-- [Release page and the full kit](https://github.com/reamerlabs/reamer-research)
+- [Reamer Research on GitHub and the full kit](https://github.com/reamerlabs/reamer-research)
 - [Examples](https://github.com/reamerlabs/reamer-research-examples)
 
 ## Licence
