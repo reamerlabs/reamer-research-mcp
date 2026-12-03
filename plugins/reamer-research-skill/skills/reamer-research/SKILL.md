@@ -69,5 +69,10 @@ try to work around the limits.
 - NautilusTrader: https://reamerlabs.com/faq/port-nautilustrader-strategy
 - QuantConnect LEAN: https://reamerlabs.com/faq/port-quantconnect-lean-algorithm
 
+Live trading is the user's to start and stop. Never place, cancel or change
+orders yourself or handle keys; when a live fault is the broker's or the
+relay's, report it and put any workaround in a new strategy file for the user
+to run. The rules are in the live section of [reference.md](reference.md).
+
 Full documentation: https://reamerlabs.com/docs. Examples:
 https://github.com/reamerlabs/reamer-research-examples

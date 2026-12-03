@@ -164,14 +164,32 @@ from the kit at https://reamerlabs.com/download.
 
 ## live
 
-The relay (`rr.Relay`) sends the orders `on_bar` returns to an open-source
-receiver that places them with your own broker. It needs a licence. Live,
-the kit's `live/live_paper.py` gives `data.exogenous(ticker)` from the same
-sidecar (`--exogenous spy.exo.bin`), and `data.set_exogenous(ticker, time,
-value)` adds values as they arrive. Since reamer-py 4.15.0 one strategy trades
-several tickers live on one clock, as in a backtest: several bar files, or
-symbols separated by commas with `--strategy`, and `--exogenous TICKER=PATH`
-once per ticker. See https://reamerlabs.com/docs/research-live
+The relay (`rr.Relay`) sends the orders `on_bar` returns, brackets included,
+to the built-in receiver in the kit and in reamer-py, which places them with a
+broker and reads the fills back. Built-in brokers: Alpaca (paper or live),
+crypto exchanges through ccxt (sandbox, demo trading or live) and Interactive
+Brokers through TWS or IB Gateway, still in testing. Live trading needs a
+licence. The user runs it: `live/live_paper.py --venue alpaca|ccxt:<exchange>|ibkr`
+(`--demo` for an exchange's demo trading), or the Live tab of the Reamer
+Research app. Live, `data.exogenous(ticker)` reads the same sidecar
+(`--exogenous TICKER=PATH`, once per ticker), and `data.set_exogenous(ticker,
+time, value)` adds values as they arrive. One strategy trades several tickers
+on one clock, as in a backtest. See https://reamerlabs.com/docs/research-live
+
+Rules for an agent around live trading:
+- Never start, stop or restart a live run, and never place, cancel or change
+  an order yourself, by the relay, a broker module, ccxt or a venue's API.
+  The user does that. Never write keys to files or ask for them in chat.
+- To diagnose a run, read what it printed (rejects with reasons, `link down`
+  and `link up again`, `position drift`) and the ledger under
+  `~/.reamer/live/`, read-only.
+- When the fault is the broker's or the relay's, not the strategy's: say what
+  failed, and offer report_issue with the venue, order type, reject reason
+  and log lines (no keys or account numbers).
+- A workaround goes only in a new strategy file next to the original (e.g. a
+  market exit in place of a stop the venue refuses), backtested, for the user
+  to run. Never edit the installed engine, the kit's `live/` code, the
+  brokers or the ledgers to get around a fault.
 
 ## install
 
