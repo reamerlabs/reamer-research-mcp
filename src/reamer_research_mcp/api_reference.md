@@ -166,10 +166,10 @@ from the kit at https://reamerlabs.com/download.
 
 The relay (`rr.Relay`) sends the orders `on_bar` returns, brackets included,
 to the built-in receiver in the kit and in reamer-py, which places them with a
-broker and reads the fills back. Built-in brokers: Alpaca (paper or live),
-crypto exchanges through ccxt (sandbox, demo trading or live) and Interactive
-Brokers through TWS or IB Gateway, still in testing. Live trading needs a
-licence. The user runs it: `live/live_paper.py --venue alpaca|ccxt:<exchange>|ibkr`
+broker and reads the fills back. Built-in brokers: Alpaca (paper or live)
+and crypto exchanges through ccxt (sandbox, demo trading or live). Live
+trading needs a licence. The user runs it:
+`live/live_paper.py --venue alpaca|ccxt:<exchange>`
 (`--demo` for an exchange's demo trading), or the Live tab of the Reamer
 Research app. Live, `data.exogenous(ticker)` reads the same sidecar
 (`--exogenous TICKER=PATH`, once per ticker), and `data.set_exogenous(ticker,

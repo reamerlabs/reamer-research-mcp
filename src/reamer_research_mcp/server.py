@@ -32,7 +32,7 @@ platforms and the REAMER_PYTHON setting.
 
 Live trading: the user starts and stops it, never you. Never place, cancel or
 change orders yourself or touch keys; read api_reference topic live for the
-rules. Interactive Brokers is still in testing. When a live fault is the
+rules. When a live fault is the
 broker's or the relay's, report it with report_issue and put any workaround in
 a new strategy file for the user to run; never edit the installed engine, the
 kit's live code or its ledgers.
