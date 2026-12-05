@@ -121,7 +121,8 @@ your own rule. Synthetic sample bars:
 https://raw.githubusercontent.com/reamerlabs/reamer-research-examples/main/python/sample_data/AAPL.csv
 In Python, `rr.load_csv`, `rr.to_bars(df)`, `rr.write_bin` and
 `rr.read_bin` convert data. The full kit (https://reamerlabs.com/download)
-adds `python/fetchers/` for Alpaca and Databento bars.
+adds `python/fetchers/` for Alpaca, Databento and MetaTrader 5 (Windows)
+bars.
 
 Non-price data (VIX, earnings dates, sentiment, a regime label) goes in an
 exogenous sidecar per ticker: `rr.write_exogenous('spy.exo.bin', {time: value})`,
@@ -167,9 +168,10 @@ from the kit at https://reamerlabs.com/download.
 The relay (`rr.Relay`) sends the orders `on_bar` returns, brackets included,
 to the built-in receiver in the kit and in reamer-py, which places them with a
 broker and reads the fills back. Built-in brokers: Alpaca (paper or live)
-and crypto exchanges through ccxt (sandbox, demo trading or live). Live
+crypto exchanges through ccxt (sandbox, demo trading or live) and MetaTrader 5
+brokers on Windows (demo or real, through the running terminal). Live
 trading needs a licence. The user runs it:
-`live/live_paper.py --venue alpaca|ccxt:<exchange>`
+`live/live_paper.py --venue alpaca|ccxt:<exchange>|mt5`
 (`--demo` for an exchange's demo trading), or the Live tab of the Reamer
 Research app. Live, `data.exogenous(ticker)` reads the same sidecar
 (`--exogenous TICKER=PATH`, once per ticker), and `data.set_exogenous(ticker,
