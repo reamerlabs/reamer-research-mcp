@@ -20,6 +20,8 @@ byte.
    `pip install reamer-py` (Linux x86-64, macOS on Apple silicon,
    Windows x64; Python 3.9+). No key or sign-up is needed.
 2. Read [reference.md](reference.md) before writing code.
+   For bars from a vendor with a REST API, the reamer-research MCP server's
+   `source_spec`, `test_source` and `fetch_bars` write them to CSV.
 3. Write the strategy to a `.py` file in the user's project: an `on_bar(data)`
    function, a class with `on_bar(self, data)` and a `lookback` attribute, or
    an object. Prefer a class when the strategy keeps state or has parameters.

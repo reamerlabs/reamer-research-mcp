@@ -20,6 +20,9 @@ byte.
    Without the server, `pip install reamer-py`. Stop there if neither
    works.
 2. Read `api_reference` (or [reference.md](reference.md)) before writing code.
+   For bars from a vendor with a REST API, use `source_spec`, `test_source`
+   and `fetch_bars` (see data_files in the reference); keys are the user's
+   to set, never yours.
 3. Write the strategy to a `.py` file in the user's project: an `on_bar(data)`
    function, a class with `on_bar(self, data)` and a `lookback` attribute, or
    an object. Prefer a class when the strategy keeps state or has parameters.

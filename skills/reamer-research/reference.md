@@ -124,6 +124,16 @@ In Python, `rr.load_csv`, `rr.to_bars(df)`, `rr.write_bin` and
 adds `python/fetchers/` for Alpaca, Databento and MetaTrader 5 (Windows)
 bars.
 
+Any other vendor with a REST API for historical bars: read `source_spec`,
+write `sources/<id>.json` from the vendor's API docs, run `test_source` until
+every check passes, then `fetch_bars` writes
+`data/<symbol>_<timeframe>_<start>_<end>.csv`, ready for backtest. Requests
+are GET over HTTPS with no redirects, at most 100 per download by default
+(`REAMER_SOURCE_MAX_REQUESTS`, up to 2000). A key is the user's to set, never
+yours: `REAMER_SOURCE_<ID>_KEY` with `REAMER_SOURCE_<ID>_HOST`, the one host it
+may be sent to, in the server's environment, or Data sources in the Reamer
+Research app.
+
 Non-price data (VIX, earnings dates, sentiment, a regime label) goes in an
 exogenous sidecar per ticker: `rr.write_exogenous('spy.exo.bin', {time: value})`,
 where a time is epoch seconds, a datetime or a date string (UTC) and a value is

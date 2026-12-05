@@ -13,7 +13,7 @@ try:
 except ImportError:  # mcp 1.x
     from mcp.server.fastmcp import FastMCP as _Server
 
-from . import __version__, engine, support
+from . import __version__, engine, sources, support
 
 REFERENCE = Path(__file__).with_name('api_reference.md').read_text(encoding='utf-8')
 
@@ -29,6 +29,12 @@ per backtest); a run past it returns an EvaluationLimit error naming the limit.
 The engine installs with this server from PyPI (reamer-py). If
 engine_status reports it missing, pass on its error: it names the supported
 platforms and the REAMER_PYTHON setting.
+
+Data: for bars from any vendor with a REST API, read source_spec, write
+sources/<id>.json from the vendor's API docs, run test_source until every check
+passes, then fetch_bars writes data/<symbol>_<timeframe>_<start>_<end>.csv.
+Keys stay with the user: never ask for one in the chat or put one in a spec;
+test_source names the environment variables the user sets.
 
 Live trading: the user starts and stops it, never you. Never place, cancel or
 change orders yourself or touch keys; read api_reference topic live for the
@@ -288,6 +294,38 @@ def open_trade_diagnostics(run_id: str, open_browser: bool = True) -> dict:
         except Exception:
             opened = False
     return {'ok': True, 'path': str(page), 'url': page.as_uri(), 'opened': opened}
+
+
+if not sources.in_app():   # the app's own bridge offers these, with its consent cards
+    @server.tool()
+    def source_spec() -> str:
+        """The format of a data source spec, sources/<id>.json in the working
+        directory: how to describe any vendor's REST endpoint for historical
+        bars so fetch_bars can download them. Read it before writing or fixing
+        a spec."""
+        return sources.spec()
+
+    @server.tool()
+    def test_source(source: str, symbol: str, timeframe: str, start: str = '',
+                    end: str = '') -> dict:
+        """Test the spec in sources/<source>.json: fetch one symbol and check
+        the bars (prices, high and low, volume, duplicates, spacing against the
+        timeframe, timezone, range). A failed check says what to fix and shows
+        the reply's shape. When every check passes the spec is verified and
+        fetch_bars takes its id; any edit to the spec needs a new test.
+        start, end: YYYY-MM-DD or RFC 3339, UTC; left out, a recent short
+        range. Test once more with a longer range to exercise paging."""
+        return sources.test(source, symbol, timeframe, start, end)
+
+    @server.tool()
+    def fetch_bars(source: str, symbols: list[str], timeframe: str, start: str,
+                   end: str) -> dict:
+        """Download bars from a verified spec source (sources/<source>.json,
+        see source_spec and test_source) into data/, one CSV per symbol, from
+        start up to, not including, end (YYYY-MM-DD or RFC 3339, UTC). Every
+        bar is checked again; pass the returned paths to backtest. The user's
+        key, if the source needs one, comes from this server's environment."""
+        return sources.fetch(source, symbols, timeframe, start, end)
 
 
 def _client():
