@@ -597,16 +597,19 @@ def _reply_error(spec, reply, client):
 
 
 def _windows(spec, tf, start, end):
+    """Request ranges. Vendors differ on whether start and end are inclusive,
+    so each range reaches one bar past both of its edges: a vendor that
+    excludes both ends (OKX) still returns the edge bars, and one that
+    includes both returns at most size bars per window. Windows overlap, the
+    repeats are dropped, and fetch trims to the asked range."""
+    sec = TF_SECONDS[tf]
     pages = spec.get('pages') or {'type': 'none'}
     if pages['type'] != 'window':
-        return [(start, end)]
-    # size bars from start to end inclusive, so a vendor that counts both ends
-    # (and trims the oldest when over) still returns all of them; windows
-    # share their edge bar, and the repeat is dropped.
-    step = max(1, pages['size'] - 1) * TF_SECONDS[tf]
+        return [(start - sec, end + sec)]
+    step = max(1, pages['size'] - 3) * sec
     out, s = [], start
     while s < end:
-        out.append((s, min(s + step, end)))
+        out.append((s - sec, min(s + step, end) + sec))
         s += step
     return out
 
@@ -661,7 +664,8 @@ def download(spec, symbol, tf, start, end, client):
             info['conflicts'] = int(conflict.sum())
             bars = np.delete(bars, dup_idx)
     # keep only the asked range: vendors differ on whether the ends are inclusive
-    info['outside'] = int(((bars['ts'] < start - TF_SECONDS[tf]) | (bars['ts'] > end)).sum())
+    info['outside'] = int(((bars['ts'] < start - TF_SECONDS[tf]) |
+                           (bars['ts'] > end + TF_SECONDS[tf])).sum())
     info['reply_shape'] = client.mask(shape(last_reply, limit=600)) if last_reply is not None \
         else None
     return bars, info
