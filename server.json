@@ -2,18 +2,18 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.reamerlabs/reamer-research-mcp",
   "title": "Reamer Research",
-  "description": "Run backtests, Monte Carlo and visual trade diagnostics with the Reamer Research trading engine.",
+  "description": "Run backtests, Monte Carlo and trade diagnostics on the C++ core of Reamer Research.",
   "websiteUrl": "https://reamerlabs.com/products/reamer-research",
   "repository": {
     "url": "https://github.com/reamerlabs/reamer-research-mcp",
     "source": "github"
   },
-  "version": "0.5.2",
+  "version": "0.5.3",
   "packages": [
     {
       "registryType": "pypi",
       "identifier": "reamer-research-mcp",
-      "version": "0.5.2",
+      "version": "0.5.3",
       "transport": {
         "type": "stdio"
       },

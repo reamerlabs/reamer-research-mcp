@@ -15,7 +15,7 @@ diagnostics, all on your own machine.
 
 For the full workstation, with the chat beside Strategy, Data, Analysis,
 Backtest, Trade diagnostics and Live tabs, install the app instead:
-`pip install reamer-research`, then `reamer-research`. It drives Claude
+`uv tool install reamer-research`, then `reamer-research`. It drives Claude
 Code, Codex, Gemini CLI, Cursor or OpenCode
 ([app docs](https://reamerlabs.com/docs/research-app)).
 
