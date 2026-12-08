@@ -1,6 +1,6 @@
 # Reamer Research API reference
 
-Reamer Research is a quant workstation built on a high-performance C++ core.
+Reamer Research is an AI-driven research, backtesting, and live trading workstation built on a high-performance C++ core.
 This covers its Python library: `import reamer_research as rr` (`pip install reamer-py`). Full documentation: https://reamerlabs.com/docs
 
 ## strategy

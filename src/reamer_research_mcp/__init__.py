@@ -1,2 +1,2 @@
-"""MCP server for Reamer Research, the quant workstation built on a high-performance C++ core."""
-__version__ = '0.5.1'
+"""MCP server for Reamer Research, the AI-driven research, backtesting, and live trading workstation built on a high-performance C++ core."""
+__version__ = '0.5.2'
