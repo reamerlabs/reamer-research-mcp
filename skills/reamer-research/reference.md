@@ -165,8 +165,7 @@ became available, not the date it describes, or the backtest sees it early.
 ## evaluation_mode
 
 Without a licence the engine runs in Evaluation Mode: one ticker per
-backtest, over at most 30 days of bar time or 50,000 bars, whichever comes
-first. Monte Carlo and visual trade diagnostics work; live trading needs a
+backtest, over at most 1,000 bars, of any timeframe. Monte Carlo and visual trade diagnostics work; live trading needs a
 licence. A run past a limit stops with `rr.EvaluationLimit`, which names the
 limit; nothing is truncated. A licence ($20 per seat per month,
 https://reamerlabs.com/pricing) removes every limit and the same code runs

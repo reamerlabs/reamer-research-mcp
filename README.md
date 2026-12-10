@@ -131,8 +131,8 @@ Ask your assistant:
 
 ## Evaluation Mode
 
-Without a licence, each backtest runs on one ticker over at most 30 days or
-50,000 bars, whichever comes first, and live trading is off. A run past a
+Without a licence, each backtest runs on one ticker over at most 1,000 bars,
+of any timeframe, and live trading is off. A run past a
 limit returns an error that names the limit. A
 [Reamer Research licence](https://reamerlabs.com/pricing) is $20 per seat per
 month and removes every limit; activate it once per machine with

@@ -58,8 +58,8 @@ https://reamerlabs.com/docs/research-mcp
 
 ## Evaluation Mode
 
-Without a licence each backtest runs on one ticker over at most 30 days of bar
-time or 50,000 bars, whichever comes first, and live trading is off. A run past a limit stops with an
+Without a licence each backtest runs on one ticker over at most 1,000 bars, of
+any timeframe, and live trading is off. A run past a limit stops with an
 error that names the limit; nothing is truncated. Narrow the run to a shorter
 window or one data file. A licence at https://reamerlabs.com/pricing ($20 per
 seat per month) removes every limit and the same code runs unchanged. Do not
