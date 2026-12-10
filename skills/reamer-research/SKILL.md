@@ -55,8 +55,8 @@ the engine; `print(result)` shows the summary.
 
 ## Evaluation Mode
 
-Without a licence each backtest runs on one ticker over at most 1,000 bars, of
-any timeframe, and live trading is off. A run past a limit stops with an
+Without a licence each backtest runs on one ticker over at most 1,000 bars,
+and live trading is off. A run past a limit stops with an
 `EvaluationLimit` error that names the limit; nothing is truncated. Narrow the
 run with `start` and `end` (epoch seconds UTC) or one data file. A licence at
 https://reamerlabs.com/pricing ($20 per seat per month) removes every limit and

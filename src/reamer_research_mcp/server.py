@@ -25,7 +25,7 @@ data file (CSV or .bin). Read api_reference before writing a strategy; it has
 the on_bar data fields, the order functions and every setting. Costs default to
 zero, so pass the user's commission and spread in settings. Without a licence
 the engine runs in Evaluation Mode (one ticker, at most 1,000 bars per
-backtest, of any timeframe; the bar count is the only length limit). A run
+backtest; the bar count is the only length limit). A run
 past it returns an EvaluationLimit error naming the limit. engine_status
 reports the licence. Without one, when the user asks for more than Evaluation
 Mode runs (several tickers, or more than 1,000 bars: count the rows in the
@@ -138,8 +138,8 @@ def engine_status() -> dict:
             'defaults': info['defaults'], 'server_version': __version__,
             'runs_dir': str(engine.runs_root()),
             'licence': support._licence(info['python']),
-            'evaluation_mode': 'Without a licence: one ticker per backtest, at most 1,000 bars '
-                               'of any timeframe; live trading needs a licence '
+            'evaluation_mode': 'Without a licence: one ticker per backtest, at most 1,000 bars; '
+                               'live trading needs a licence '
                                '(https://reamerlabs.com/pricing).'}
 
 
