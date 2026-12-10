@@ -24,11 +24,13 @@ object. Write the strategy file first, then call backtest with its path and a
 data file (CSV or .bin). Read api_reference before writing a strategy; it has
 the on_bar data fields, the order functions and every setting. Costs default to
 zero, so pass the user's commission and spread in settings. Without a licence
-the engine runs in Evaluation Mode (one ticker, at most 30 days or 50,000 bars
-per backtest); a run past it returns an EvaluationLimit error naming the limit.
-engine_status reports the licence. Without one, when the user asks for more
-than Evaluation Mode runs (several tickers, more than 30 days or 50,000 bars),
-say so before running and let them choose: a licence lifts every limit, or a
+the engine runs in Evaluation Mode (one ticker, at most 30 days of bar time or
+50,000 bars per backtest, whichever comes first: both limits apply, so 50,000
+one-minute bars is still past the 30 days); a run past it returns an
+EvaluationLimit error naming the limit. engine_status reports the licence.
+Without one, when the user asks for more than Evaluation Mode runs (several
+tickers, more than 30 days of bar time, or more than 50,000 bars), say so
+before running and let them choose: a licence lifts every limit, or a
 smaller run fits. Never shrink a run to fit on your own.
 The engine installs with this server from PyPI (reamer-py). If
 engine_status reports it missing, pass on its error: it names the supported
@@ -115,7 +117,7 @@ def evaluation_limit_note():
     return ('Evaluation Mode limit. Tell the user which limit this run reached (the error names '
             f'it) and ask how to go on: a licence lifts every limit, through {where}, then run '
             'it again as asked; or a smaller run fits Evaluation Mode (one ticker, at most 30 '
-            'days or 50,000 bars, with start/end). Do not run a smaller version until the '
+            'days of bar time or 50,000 bars, whichever comes first, with start/end). Do not run a smaller version until the '
             'user chooses it.')
 
 
@@ -134,7 +136,7 @@ def engine_status() -> dict:
             'runs_dir': str(engine.runs_root()),
             'licence': support._licence(info['python']),
             'evaluation_mode': 'Without a licence: one ticker per backtest, at most 30 days of '
-                               'bar time or 50,000 bars; live trading needs a licence '
+                               'bar time or 50,000 bars, whichever comes first; live trading needs a licence '
                                '(https://reamerlabs.com/pricing).'}
 
 
