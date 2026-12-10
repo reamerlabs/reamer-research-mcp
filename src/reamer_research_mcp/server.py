@@ -26,6 +26,10 @@ the on_bar data fields, the order functions and every setting. Costs default to
 zero, so pass the user's commission and spread in settings. Without a licence
 the engine runs in Evaluation Mode (one ticker, at most 30 days or 50,000 bars
 per backtest); a run past it returns an EvaluationLimit error naming the limit.
+engine_status reports the licence. Without one, when the user asks for more
+than Evaluation Mode runs (several tickers, more than 30 days or 50,000 bars),
+say so before running and let them choose: a licence lifts every limit, or a
+smaller run fits. Never shrink a run to fit on your own.
 The engine installs with this server from PyPI (reamer-py). If
 engine_status reports it missing, pass on its error: it names the supported
 platforms and the REAMER_PYTHON setting.
@@ -99,23 +103,36 @@ def _failure(outcome, d=None):
         if printed:
             r['printed_output_tail'] = printed
     if outcome.get('error_type') == 'EvaluationLimit':
-        r['note'] = ('Evaluation Mode limit. Run on one ticker over at most 30 days or 50,000 bars '
-                     '(use start/end), or tell the user a licence at '
-                     'https://reamerlabs.com/pricing removes every limit.')
+        r['note'] = evaluation_limit_note()
     return r
+
+
+def evaluation_limit_note():
+    """What the agent does at an Evaluation Mode limit: ask, never shrink."""
+    where = ('the Get Licence button at the top of the app ($20 a month; it activates this '
+             'computer when payment completes)' if os.environ.get('REAMER_MCP_IN_APP') == '1'
+             else 'https://reamerlabs.com/pricing ($20 a month)')
+    return ('Evaluation Mode limit. Tell the user which limit this run reached (the error names '
+            f'it) and ask how to go on: a licence lifts every limit, through {where}, then run '
+            'it again as asked; or a smaller run fits Evaluation Mode (one ticker, at most 30 '
+            'days or 50,000 bars, with start/end). Do not run a smaller version until the '
+            'user chooses it.')
 
 
 @server.tool()
 def engine_status() -> dict:
     """Check that the Reamer Research engine is installed. Returns the engine
-    version, the Python it runs under, its default settings, the Evaluation
-    Mode limits and where runs are stored, or install instructions."""
+    version, the Python it runs under, its default settings, the licence
+    ("valid" lifts every limit; "missing" or "expired" means Evaluation Mode),
+    the Evaluation Mode limits and where runs are stored, or install
+    instructions."""
     info, err = engine.find_engine(refresh=True)
     if err:
         return {'installed': False, 'error': err, 'engine_package': engine.PYPI}
     return {'installed': True, 'engine_version': info['version'], 'python': info['python'],
             'defaults': info['defaults'], 'server_version': __version__,
             'runs_dir': str(engine.runs_root()),
+            'licence': support._licence(info['python']),
             'evaluation_mode': 'Without a licence: one ticker per backtest, at most 30 days of '
                                'bar time or 50,000 bars; live trading needs a licence '
                                '(https://reamerlabs.com/pricing).'}
