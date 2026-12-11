@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "reamer-research-mcp"
-version = "0.5.7"
+version = "0.6.0"
 description = "MCP server for Reamer Research: run backtests, Monte Carlo and visual trade diagnostics from Claude, Cursor and other MCP clients."
 readme = "README.md"
 license = "MIT"

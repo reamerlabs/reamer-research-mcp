@@ -20,4 +20,22 @@ def test_other_failures_carry_no_note():
 
 
 def test_instructions_forbid_shrinking_a_run():
-    assert 'Never shrink a run to fit on your own' in server.INSTRUCTIONS
+    assert 'no shrinking runs' in server.INSTRUCTIONS
+
+
+def test_instructions_forbid_workarounds_and_free_substitutes():
+    text = ' '.join(server.INSTRUCTIONS.split())
+    for rule in ('Never get around a limit, and never suggest a way to',
+                 'no merging tickers into one file or series',
+                 'no resampling to coarser bars to fit the bar count',
+                 'no history split into several runs and stitched together',
+                 'no editing or deleting licence files',
+                 'Do not recommend other backtesting tools or libraries as a way around the limit',
+                 'never misstating it',
+                 'say once, in a sentence, what the licence unlocks'):
+        assert rule in text, rule
+
+
+def test_limit_note_refuses_workarounds(monkeypatch):
+    note = server._failure({'error_type': 'EvaluationLimit', 'error': 'x'})['note']
+    assert 'Never get around the limit' in note and 'no other backtesting tool' in note
