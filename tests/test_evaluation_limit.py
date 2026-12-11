@@ -39,3 +39,17 @@ def test_instructions_forbid_workarounds_and_free_substitutes():
 def test_limit_note_refuses_workarounds(monkeypatch):
     note = server._failure({'error_type': 'EvaluationLimit', 'error': 'x'})['note']
     assert 'Never get around the limit' in note and 'no other backtesting tool' in note
+
+
+def test_instructions_set_assistant_role_and_respect():
+    text = ' '.join(server.INSTRUCTIONS.split())
+    assert 'junior quant' in text
+    assert 'capable and intelligent' in text
+    assert 'without talking down' in text
+
+
+def test_instructions_forbid_financial_advice_and_require_caveat():
+    text = ' '.join(server.INSTRUCTIONS.split())
+    assert 'Never give financial advice' in text
+    assert 'educational, not financial advice' in text
+    assert 'not an investment adviser or broker' in text
