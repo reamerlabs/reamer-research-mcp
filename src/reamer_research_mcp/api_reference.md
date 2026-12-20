@@ -54,6 +54,7 @@ Inside `on_bar(data)`, in a one-ticker run:
 | `data.open_orders()` | resting orders, with their `order_id`s |
 | `data.action_results()` | how last bar's actions went: `applied`, `reject_reason` |
 | `data.exogenous(ticker)` | latest sidecar value at or before this bar, as bytes, or `None` |
+| `data.flow(ticker=None)` | order flow inside the ticker's last closed bar, as a dict, or `None`; needs an `rr.write_flow` sidecar |
 | `data.tickers` | ticker names |
 
 With several tickers, take a view first: `tv = data['AAPL']`, then `tv.close`,
@@ -141,6 +142,27 @@ str, bytes or anything JSON. Pass `exogenous={'SPY': 'spy.exo.bin'}` to
 backtest; on_bar reads `data.exogenous('SPY')`, the latest value at or before
 the bar, in bytes (`json.loads` it if you wrote JSON). Stamp each value when it
 became available, not the date it describes, or the backtest sees it early.
+A value computed from a whole bar is the exception: key it by that bar's own
+`ts` and pass `rr.BarValues({ts: value})`, or write it with
+`bar_aligned=True`; on_bar reads it once that bar has closed.
+
+Trades (not bars) become tick, volume, dollar or imbalance bars with
+`rr.ActivityBars`, which also returns the buying and selling inside each bar:
+
+```python
+builder = rr.ActivityBars('volume', 500)   # 'tick', 'volume', 'dollar', 'imbalance'
+bars, flow = builder.push(ts_ns, price, size, side)   # arrays, in time order, any length
+sidecar = rr.write_flow('es.flow.exo.bin', bars, flow)
+rr.backtest(on_bar, {'ES': bars}, exogenous={'ES': sidecar})
+```
+
+`push` returns only the bars it finished; call it once per chunk and join the
+results. `side` is +1 where the buyer was the aggressor, -1 the seller, 0 or
+None unknown. `data.flow()` gives a dict of `buy`, `sell`, `unsided`, `delta`
+(buy minus sell), `buy_trades`, `sell_trades` and `side`: `feed`,
+`estimated`, `mixed` or `none`. An estimated side comes from price moves and is
+often wrong about a single trade: tell the user when results rest on it.
+`'dollar'` is price times size and leaves out a futures contract multiplier.
 
 ## results
 
