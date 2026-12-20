@@ -34,8 +34,8 @@ over stdio.
 | `printed_output` | Every value the strategy printed, stamped with its bar's time. |
 | `open_trade_diagnostics` | Opens the run in visual trade diagnostics: each trade on its own bars, beside every value the strategy printed. |
 | `source_spec` | The format for describing any vendor's REST API for historical bars in `sources/<id>.json`. |
-| `test_source` | Fetches one symbol through a spec and checks the bars: prices, high and low, volume, duplicates, spacing, timezone, range. Passing verifies the spec. |
-| `fetch_bars` | Downloads bars from a verified spec into `data/`, one CSV per symbol, ready for `backtest`. |
+| `test_source` | Asks you, then fetches one symbol through a spec and checks the bars: prices, high and low, volume, duplicates, spacing, timezone, range. Passing verifies the spec. |
+| `fetch_bars` | Asks you, then downloads bars from a verified spec into `data/`, one CSV per symbol, ready for `backtest`. |
 | `report_issue` | Opens a GitHub issue on [reamerlabs/reamer-research](https://github.com/reamerlabs/reamer-research/issues), written by your agent and filled in for you to review and submit. |
 | `email_support` | Opens a draft to support@reamerlabs.com in your mail app, for licence, billing or private questions. |
 
@@ -48,6 +48,19 @@ bars. It reads `source_spec`, writes `sources/<id>.json` from the vendor's API
 docs, and runs `test_source` until every check passes; then `fetch_bars`
 downloads the range into `data/`. A spec changed after its test has to pass
 again before it fetches.
+
+**Every download asks you first.** `test_source` and `fetch_bars` stop and show
+you, through your client, the symbols, dates, vendor, whether your key is used
+and the most requests it can make. Nothing is downloaded unless you approve,
+and no setting turns the question off. The server cannot see what a vendor
+charges, and says so: check your plan before you approve, because any charge is
+the vendor's and goes to your account. Your client must support MCP
+elicitation; one that cannot show the question downloads nothing. Your agent's
+other tools, such as a shell, follow your client's own permissions, not this
+server's.
+
+Backtests never buy data: your vendor keys are kept out of the backtest
+process, and a strategy file that uses the Databento client is refused.
 
 Requests are GET over HTTPS with no redirects. Each download makes at most
 100 requests; `REAMER_SOURCE_MAX_REQUESTS` raises it, up to 2000. If the vendor

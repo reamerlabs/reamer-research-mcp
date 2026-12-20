@@ -23,6 +23,9 @@ byte.
    For bars from a vendor with a REST API, use `source_spec`, `test_source`
    and `fetch_bars` (see data_files in the reference); keys are the user's
    to set, never yours.
+   Never download data, or run code that does, unless the user agreed to that
+   download in this chat. Say first what it costs, or that you do not know
+   what the vendor charges. If they decline, stop.
 3. Write the strategy to a `.py` file in the user's project: an `on_bar(data)`
    function, a class with `on_bar(self, data)` and a `lookback` attribute, or
    an object. Prefer a class when the strategy keeps state or has parameters.

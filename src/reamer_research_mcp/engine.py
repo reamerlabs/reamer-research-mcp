@@ -11,6 +11,7 @@ interpreter is found in this order:
 Every backtest runs in a child process of that interpreter, so a strategy's
 prints, a crash or an endless loop never reach the MCP connection.
 """
+import ast
 import json
 import os
 import shutil
@@ -62,7 +63,30 @@ _found = None
 def _child_env():
     # UTF-8 mode, so a strategy's prints and files read the same on Windows,
     # whose default encoding is otherwise the ANSI code page.
-    return dict(os.environ, PYTHONUTF8='1')
+    # Vendor keys stay out: a backtest reads files and never buys data.
+    return dict({k: v for k, v in os.environ.items()
+                 if not k.upper().startswith(('DATABENTO_', 'REAMER_SOURCE_'))}, PYTHONUTF8='1')
+
+
+BUYS_DATA = ('This strategy file uses Databento, which bills per request. A backtest runs on files '
+             'and never downloads data. Ask the user to get the data first, then pass its path.')
+
+
+def buys_data(path):
+    """True when a strategy file uses the Databento client or address. A check
+    against mistakes, not a sandbox."""
+    try:
+        tree = ast.parse(Path(path).read_bytes())
+    except (SyntaxError, ValueError):
+        return False       # the run reports it
+    for node in ast.walk(tree):
+        names = [a.name for a in node.names] if isinstance(node, ast.Import) else \
+            [node.module or ''] if isinstance(node, ast.ImportFrom) else \
+            [node.value] if isinstance(node, ast.Constant) and isinstance(node.value, str) else []
+        if any(n == 'databento' or (n.startswith('databento.') and ' ' not in n) or
+               'hist.databento.com' in n for n in names):
+            return True
+    return False
 
 
 def find_engine(refresh=False):

@@ -2,6 +2,7 @@
 high-performance C++ core. It lets an MCP client run backtests, read closed trades, run
 Monte Carlo and open visual trade diagnostics with the engine installed on
 this machine."""
+import asyncio
 import json
 import os
 import webbrowser
@@ -9,11 +10,11 @@ from pathlib import Path
 from typing import Any, Optional, Union
 
 try:
-    from mcp.server.mcpserver import MCPServer as _Server   # mcp 2.x
+    from mcp.server.mcpserver import Context, MCPServer as _Server   # mcp 2.x
 except ImportError:  # mcp 1.x
-    from mcp.server.fastmcp import FastMCP as _Server
+    from mcp.server.fastmcp import Context, FastMCP as _Server
 
-from . import __version__, engine, sources, support
+from . import __version__, consent, engine, sources, support
 
 REFERENCE = Path(__file__).with_name('api_reference.md').read_text(encoding='utf-8')
 
@@ -73,7 +74,12 @@ Data: for bars from any vendor with a REST API, read source_spec, write
 sources/<id>.json from the vendor's API docs, run test_source until every check
 passes, then fetch_bars writes data/<symbol>_<timeframe>_<start>_<end>.csv.
 Keys stay with the user: never ask for one in the chat or put one in a spec;
-test_source names the environment variables the user sets.
+test_source names the environment variables the user sets. Never download on
+your own initiative. Before test_source or fetch_bars, tell the user what you
+want to download and that you do not know what the vendor charges, and wait for
+their yes; the server then asks them itself, every time. If they decline, stop:
+do not download the data another way, such as from a strategy file or a shell.
+Never call a vendor's data free or cheap unless the user told you so.
 
 Live trading: the user starts and stops it, never you. Never place, cancel or
 change orders yourself or touch keys; read api_reference topic live for the
@@ -233,6 +239,8 @@ def backtest(strategy_file: str,
     if not Path(strategy_path).is_file():
         return {'ok': False, 'error_type': 'FileNotFoundError',
                 'error': f'no strategy file at {strategy_path}'}
+    if engine.buys_data(strategy_path):
+        return {'ok': False, 'error_type': 'ValueError', 'error': engine.BUYS_DATA}
     resolved, paths = _data_paths(data)
     missing = [p for p in paths if not Path(p).is_file()]
     if missing:
@@ -364,26 +372,34 @@ if not sources.in_app():   # the app's own bridge offers these, with its consent
         return sources.spec()
 
     @server.tool()
-    def test_source(source: str, symbol: str, timeframe: str, start: str = '',
-                    end: str = '') -> dict:
-        """Test the spec in sources/<source>.json: fetch one symbol and check
+    async def test_source(ctx: Context, source: str, symbol: str, timeframe: str,
+                          start: str = '', end: str = '') -> dict:
+        """Asks the user, every time, then tests the spec in
+        sources/<source>.json: fetches one symbol from the vendor and checks
         the bars (prices, high and low, volume, duplicates, spacing against the
         timeframe, timezone, range). A failed check says what to fix and shows
         the reply's shape. When every check passes the spec is verified and
         fetch_bars takes its id; any edit to the spec needs a new test.
         start, end: YYYY-MM-DD or RFC 3339, UTC; left out, a recent short
         range. Test once more with a longer range to exercise paging."""
-        return sources.test(source, symbol, timeframe, start, end)
+        when = f', {start} to {end}' if start and end else ', a recent short range'
+        refused = await consent.refusal(
+            ctx, source, f'Test the source "{source}": {symbol} {timeframe} bars{when}.')
+        return refused or await asyncio.to_thread(sources.test, source, symbol, timeframe, start,
+                                                  end)
 
     @server.tool()
-    def fetch_bars(source: str, symbols: list[str], timeframe: str, start: str,
-                   end: str) -> dict:
-        """Download bars from a verified spec source (sources/<source>.json,
+    async def fetch_bars(ctx: Context, source: str, symbols: list[str], timeframe: str,
+                         start: str, end: str) -> dict:
+        """Asks the user, every time, then downloads bars from a verified spec source (sources/<source>.json,
         see source_spec and test_source) into data/, one CSV per symbol, from
         start up to, not including, end (YYYY-MM-DD or RFC 3339, UTC). Every
         bar is checked again; pass the returned paths to backtest. The user's
         key, if the source needs one, comes from this server's environment."""
-        return sources.fetch(source, symbols, timeframe, start, end)
+        refused = await consent.refusal(
+            ctx, source, f'Download {timeframe} bars for {", ".join(symbols)}, {start} to {end}.')
+        return refused or await asyncio.to_thread(sources.fetch, source, symbols, timeframe,
+                                                  start, end)
 
 
 def _client():
