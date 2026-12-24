@@ -120,6 +120,7 @@ def _summary(outcome):
     s = outcome.get('summary') or {}
     keep = ('net_pnl', 'gross_pnl', 'total_fees', 'total_return_pct', 'closed_trades_count',
             'win_rate', 'profit_factor', 'sharpe_ratio', 'sortino_ratio', 'calmar_ratio',
+            'marked_drawdown_maximal', 'marked_drawdown_relative',
             'equity_drawdown_maximal', 'equity_drawdown_relative', 'avg_holding_time_seconds',
             'total_orders', 'filled_orders')
     head = {k: s[k] for k in keep if k in s}

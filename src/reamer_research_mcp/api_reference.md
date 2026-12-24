@@ -171,8 +171,14 @@ often wrong about a single trade: tell the user when results rest on it.
 - `result.summary`: a dict of metrics, including `net_pnl`, `gross_pnl`,
   `total_fees`, `total_return_pct`, `closed_trades_count`, `win_rate`,
   `profit_factor`, `sharpe_ratio`, `sortino_ratio`, `calmar_ratio`,
+  `marked_drawdown_maximal`, `marked_drawdown_relative`,
   `equity_drawdown_maximal`, `equity_drawdown_relative`,
   `avg_holding_time_seconds`. Each is also an attribute.
+  `marked_drawdown_*` is the equity drawdown: open positions marked at each
+  bar's close, so it includes dips a trade later recovers. Report it as
+  "equity drawdown". `equity_drawdown_*` follows closed trades only: report
+  it as "balance drawdown"; it is 0 when every trade closes in profit.
+  (Engine 4.27.0 and later.)
 - `result.closed_trades`: every round trip: `ticker`, `side`,
   `open_timestamp`, `close_timestamp`, `entry_price`, `exit_price`, `qty`,
   `gross_pnl`, `net_pnl`, `fees`, `slippage`, `return_pct`, `stop_loss`,
