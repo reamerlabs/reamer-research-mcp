@@ -98,7 +98,7 @@ Keyword arguments of `rr.backtest`, passed to the MCP `backtest` tool as
 | `slippage` | 0.0 | fixed slippage per fill |
 | `price_volatility` | 0.0 | scale of sampled slippage; can be negative per fill (price improvement) |
 | `spread` | 0.0 | bid/ask spread |
-| `ohlcv_type` | `'bid'` | what the bars are: `'bid'`, `'ask'` or `'midpoint'` |
+| `ohlcv_type` | `'midpoint'` | what the bars are: `'midpoint'` for trade prices (stocks, ETFs, futures, crypto), `'bid'` for MT5 forex bars, or `'ask'` |
 | `swap_per_unit` | 0.0 | overnight financing per unit |
 | `rng_seed` | 42 | seed of the tick path inside each bar; same seed, same result to the byte |
 | `roll_cycle_months` | `()` | months (1 to 12) a futures roll recurs in; empty disables rolls |
