@@ -15,7 +15,7 @@ DENIED = ('The user did not approve this download, so nothing was downloaded. Do
           'again another way; say what you wanted to do and ask them.')
 CANNOT_ASK = ('This client cannot show the user an approval question, so nothing was downloaded. '
               'Downloads need the user\'s approval each time. They can use a client that supports '
-              'MCP elicitation, use the Reamer Research app (uv tool install reamer-research), or '
+              'MCP elicitation, use the Reamer Research app (reamerlabs.com/download), or '
               'save the bars as CSV files themselves.')
 
 

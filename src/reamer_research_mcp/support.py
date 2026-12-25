@@ -33,7 +33,8 @@ LICENCE_PROBE = ('import json, reamer_research as rr\n'
                  'try:\n'
                  '    s = rr.license.status()\n'
                  '    p = [x for x in s["products"] if x.get("product") == "research"]\n'
-                 '    print(json.dumps(p[0]["status"] if p else "missing"))\n'
+                 '    s = p[0]["status"] if p else "missing"\n'
+                 '    print(json.dumps("trial" if s == "valid" and p[0].get("tier") == "trial" else s))\n'
                  'except Exception as e:\n'
                  '    print(json.dumps("unknown (" + type(e).__name__ + ")"))\n')
 

@@ -193,9 +193,11 @@ often wrong about a single trade: tell the user when results rest on it.
 ## evaluation_mode
 
 Without a licence the engine runs in Evaluation Mode: one ticker per
-backtest, over at most 1,000 bars. Monte Carlo and visual trade diagnostics work; live trading needs a
+backtest, over at most 500 bars. Monte Carlo and visual trade diagnostics work; live trading needs a
 licence. A run past a limit stops with `rr.EvaluationLimit`, which names the
-limit; nothing is truncated. A licence ($20 per seat per month,
+limit; nothing is truncated. The
+Reamer Research app (`reamer-research`, Get Licence) starts a free 14-day
+trial that lifts every backtest limit, without live trading. A licence ($20 per seat per month,
 https://reamerlabs.com/pricing) removes every limit and the same code runs
 unchanged. Activate it once per machine with `bin/reamer-license activate`
 from the kit at https://reamerlabs.com/download.
@@ -235,8 +237,8 @@ Rules for an agent around live trading:
 The MCP server installs the engine with itself (`uvx reamer-research-mcp`).
 Without the server: `pip install reamer-py` (Python 3.9+), or
 `pip install "reamer-py[pandas]"` for DataFrames. Linux x86-64, macOS on
-Apple silicon, Windows x64. No key or sign-up: it runs in Evaluation
-Mode. To use an engine in another environment, set `REAMER_PYTHON` to that
+Apple silicon, Windows x64. The 14-day trial started in the Reamer
+Research app covers it on the same machine. To use an engine in another environment, set `REAMER_PYTHON` to that
 environment's `python` in the server's config. The full kit
 (https://reamerlabs.com/download) adds the C++ wrapper, the C ABI, data
 fetchers, the paper broker and relay receiver, and `reamer-license`.

@@ -14,8 +14,8 @@ every closed trade, runs Monte Carlo and opens the run in visual trade
 diagnostics, all on your own machine.
 
 For the full workstation, with the chat beside Strategy, Data, Analysis,
-Backtest, Trade diagnostics and Live tabs, install the app instead:
-`uv tool install reamer-research`, then `reamer-research`. It drives Claude
+Backtest, Trade diagnostics and Live tabs, get the app from
+[reamerlabs.com/download](https://reamerlabs.com/download). It drives Claude
 Code, Codex, Gemini CLI, Cursor or OpenCode
 ([app docs](https://reamerlabs.com/docs/research-app)).
 
@@ -144,9 +144,10 @@ Ask your assistant:
 
 ## Evaluation Mode
 
-Without a licence, each backtest runs on one ticker over at most 1,000 bars,
+Without a licence, each backtest runs on one ticker over at most 500 bars,
 and live trading is off. A run past a
-limit returns an error that names the limit. A
+limit returns an error that names the limit. The Reamer Research app starts a
+free 14-day trial that lifts every backtest limit. A
 [Reamer Research licence](https://reamerlabs.com/pricing) is $20 per seat per
 month and removes every limit; activate it once per machine with
 `bin/reamer-license` from the [full kit](https://reamerlabs.com/download), and

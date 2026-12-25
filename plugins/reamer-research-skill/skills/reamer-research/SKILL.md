@@ -82,12 +82,12 @@ reply.
 
 ## Evaluation Mode
 
-Without a licence each backtest runs on one ticker over at most 1,000 bars,
+Without a licence each backtest runs on one ticker over at most 500 bars,
 and live trading is off. A run past a limit stops with an
-error that names the limit; nothing is truncated. Narrow the run to a shorter
-window or one data file. A licence at https://reamerlabs.com/pricing ($20 per
-seat per month) removes every limit and the same code runs unchanged. Do not
-try to work around the limits.
+error that names the limit; nothing is truncated. The free 14-day trial, started under Get Licence in
+the Reamer Research app, lifts every backtest limit; a licence at
+https://reamerlabs.com/pricing ($20 per seat per month) adds live trading. The
+same code runs unchanged. Do not try to work around the limits.
 
 ## Porting from another engine
 
