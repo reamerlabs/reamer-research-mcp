@@ -4,17 +4,18 @@
 
 An MCP server and Claude Code plugin for
 [Reamer Research](https://reamerlabs.com/products/reamer-research).
-Reamer Research is an AI-driven research, backtesting, and live trading workstation built to trade a quarter of a million assets at once.
-Describe a strategy in plain English, and your AI agent writes it,
-backtests it and shows you every trade.
+Reamer Research is an AI trading app for building, testing and running your
+own trading bot. Describe a strategy in plain English, AI writes it, you test
+it on years of data and see every trade on its chart, then run it live at your
+own broker with your own limits.
 
 This server brings the same C++ core into the MCP client you already use.
 Your AI assistant writes a strategy file, backtests it on your bars, reads
 every closed trade, runs Monte Carlo and opens the run in visual trade
 diagnostics, all on your own machine.
 
-For the full workstation, with the chat beside Strategy, Data, Analysis,
-Backtest, Trade diagnostics and Live tabs, get the app from
+For the full app, with the chat beside Strategy, Data, Analysis,
+Backtest, Trade diagnostics and Live tabs, install it from
 [reamerlabs.com/download](https://reamerlabs.com/download). It drives Claude
 Code, Codex, Gemini CLI, Cursor or OpenCode
 ([app docs](https://reamerlabs.com/docs/research-app)).
