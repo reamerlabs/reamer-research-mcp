@@ -132,6 +132,8 @@ def main():
                 mc = result.monte_carlo(simulations=int(spec['monte_carlo_simulations']),
                                         seed=int(spec.get('monte_carlo_seed') or 0))
         outcome.update(ok=True, summary=result.summary, monte_carlo=mc,
+                       lookback=getattr(result, 'lookback', None),
+                       history_bars=getattr(result, 'history_bars', None),
                        **_per_ticker(spec['data'], run_dir / 'report.json'))
     except Exception as e:  # reported to the client, never raised into the server
         kind = type(e).__name__

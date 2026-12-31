@@ -23,7 +23,13 @@ Reamer Research is an AI-driven research, backtesting, and live trading workstat
 this server runs that core through its Python library. A strategy is a Python file defining on_bar(data) as a function, a class or an
 object. Write the strategy file first, then call backtest with its path and a
 data file (CSV or .bin). Read api_reference before writing a strategy; it has
-the on_bar data fields, the order functions and every setting. Costs default to
+the on_bar data fields, the order functions and every setting. For a standard
+indicator (RSI, moving averages, MACD, ATR, Bollinger Bands, candle patterns and
+about 200 more) call TA-Lib through the engine: from reamer_research import ta,
+then ta.RSI(data.close, 14)[-1]. Do not write its formula by hand. Leave lookback
+out: the engine works out how many bars the strategy needs. Write your own maths
+with numpy only for what ta does not have, or when the user asks for their own
+formula. Costs default to
 zero, so pass the user's commission and spread in settings. Without a licence
 the engine runs in Evaluation Mode (one ticker, at most 500 bars per
 backtest; the bar count is the only length limit). A run
@@ -209,6 +215,18 @@ def api_reference(topic: Optional[str] = None) -> str:
     return f'No topic {topic!r}. Topics: {", ".join(names)}.'
 
 
+def _no_orders(outcome):
+    """A note when a run sent no order at all: usually a condition that is
+    never true, which the summary's zeros do not say."""
+    rows = (outcome.get('per_ticker') or {}).values()
+    if any(r.get('orders') for r in rows):
+        return {}
+    n = outcome.get('lookback')
+    return {'note': 'The strategy sent no orders'
+            + (f' (on_bar saw {n} bar{"" if n == 1 else "s"} at a time)' if n else '')
+            + '. Print the values its conditions compare and read printed_output to see why.'}
+
+
 @server.tool()
 def backtest(strategy_file: str,
              data: Union[str, list[str], dict[str, str]],
@@ -228,7 +246,8 @@ def backtest(strategy_file: str,
     data: a .csv or .bin path, a list of them, or {ticker: path}. A ticker is
       named after its file.
     strategy_name: which global in the file to run, when it defines several.
-    lookback: bars per on_bar window; defaults to the strategy's lookback, else 1.
+    lookback: bars per on_bar window. Leave it out: the engine finds what the
+      strategy needs. Set it only when the user wants a given window.
     start, end: epoch seconds UTC, inclusive; only bars in that range run.
     settings: rr.backtest settings such as initial_capital, commission_per_unit,
       spread, slippage, price_volatility, leverage, rng_seed. Costs default to 0.
@@ -242,7 +261,8 @@ def backtest(strategy_file: str,
     printed_output and open_trade_diagnostics; tickers (every ticker in the
     data, traded or not), per_ticker {ticker: trades, win_rate, net_pnl,
     orders, rejected}, rejections (the commonest reasons orders were rejected,
-    per ticker) and the exogenous sidecars the run read."""
+    per ticker), the exogenous sidecars the run read, lookback (the bars on_bar
+    saw) and history_bars (what its indicators read)."""
     strategy_path = _abs(strategy_file)
     if not Path(strategy_path).is_file():
         return {'ok': False, 'error_type': 'FileNotFoundError',
@@ -274,6 +294,8 @@ def backtest(strategy_file: str,
             'summary': head, 'other_metrics': rest, 'tickers': outcome.get('tickers'),
             'per_ticker': outcome.get('per_ticker'), 'rejections': outcome.get('rejections'),
             'exogenous': {t: Path(p).name for t, p in exo.items()} or None,
+            'lookback': outcome.get('lookback'), 'history_bars': outcome.get('history_bars'),
+            **_no_orders(outcome),
             'printed_output_tail': _printed(d, 10),
             'report_json': str(d / 'report.json'),
             'trade_diagnostics_html': str(d / 'trade-diagnostics.html')}
