@@ -35,7 +35,7 @@ returning `True`.
 
 ## indicators
 
-`from reamer_research import ta` is TA-Lib: about 250 indicators under TA-Lib's
+`from reamer_research import ta` is TA-Lib: more than 150 indicators under TA-Lib's
 own names, arguments and results. Use it for every standard indicator instead
 of writing the formula.
 
