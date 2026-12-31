@@ -29,7 +29,10 @@ eligible from the next bar onward. It returns `None`, one order or action, or
 a list or tuple of them. Anything it prints is stored per bar and plotted
 beside each trade in visual trade diagnostics.
 
-Leave `lookback` unset: the engine finds how many bars the strategy needs. A
+Leave `lookback` unset: the engine finds how many bars the strategy needs. Then
+do not read the length of `data.close` or of an indicator (`if len(data.close) <
+50: return`): the engine chose that length, so the run is refused. To wait for 50
+real bars, write `if data.close[-50] == 0: return`. A
 class or object may define `on_progress(done, total)`, which stops the run by
 returning `True`.
 

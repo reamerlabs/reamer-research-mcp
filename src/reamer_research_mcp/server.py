@@ -247,7 +247,9 @@ def backtest(strategy_file: str,
       named after its file.
     strategy_name: which global in the file to run, when it defines several.
     lookback: bars per on_bar window. Leave it out: the engine finds what the
-      strategy needs. Set it only when the user wants a given window.
+      strategy needs. Without one, never test len(data.close): that length is
+      the engine's choice and the run is refused. Set it only when the user
+      wants a given window.
     start, end: epoch seconds UTC, inclusive; only bars in that range run.
     settings: rr.backtest settings such as initial_capital, commission_per_unit,
       spread, slippage, price_volatility, leverage, rng_seed. Costs default to 0.
@@ -337,7 +339,9 @@ def monte_carlo(run_id: str, simulations: int = 10000, seed: int = 0,
                 timeout_s: int = 600) -> dict:
     """Monte Carlo on a backtest run: resamples its per-trade returns into
     loss, ruin and maximum-drawdown statistics. Reruns the stored backtest,
-    which gives the same trades to the byte, then simulates."""
+    which gives the same trades to the byte, then simulates. It shuffles single
+    trades: when the user asks for whole days or blocks of trades, do that from
+    closed_trades in the run's report.json instead, and say which one it is."""
     try:
         d = engine.run_dir(run_id)
     except ValueError as e:
