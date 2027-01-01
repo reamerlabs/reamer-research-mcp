@@ -7,7 +7,7 @@ description: Write, backtest and debug trading strategies with Reamer Research, 
 
 Reamer Research is an AI-driven research, backtesting, and live trading workstation built on a high-performance C++ core.
 This skill uses that core directly, as a Python library and a C++ header
-(`import reamer_research as rr` from `pip install reamer-py`, or
+(`import reamer_research as rr` from `pip install "reamer-py[ta]"`, or
 `#include <reamer_research.hpp>`). Each bar
 is replayed as a seeded tick path, so stops, targets and limits fill inside
 the bar, and the same data, settings and seed give the same result to the
@@ -17,8 +17,8 @@ byte.
 
 1. Check the engine: run `python3 -c "import reamer_research"` (`python`
    on Windows) with the Python the user works in. If it is missing, install it with
-   `pip install reamer-py` (Linux x86-64, macOS on Apple silicon,
-   Windows x64; Python 3.9+). No key or sign-up is needed.
+   `pip install "reamer-py[ta]"` (Linux x86-64, macOS on Apple silicon,
+   Windows x64; Python 3.10+). No key or sign-up is needed.
 2. Read [reference.md](reference.md) before writing code.
    For bars from a vendor with a REST API, the reamer-research MCP server's
    `source_spec`, `test_source` and `fetch_bars` write them to CSV.
@@ -26,8 +26,10 @@ byte.
    download in this chat. Say first what it costs, or that you do not know
    what the vendor charges. If they decline, stop.
 3. Write the strategy to a `.py` file in the user's project: an `on_bar(data)`
-   function, a class with `on_bar(self, data)` and a `lookback` attribute, or
-   an object. Prefer a class when the strategy keeps state or has parameters.
+   function, a class with an `on_bar(self, data)` method, or an object. For
+   standard indicators use `from reamer_research import ta` (TA-Lib) and leave
+   `lookback` unset: the engine finds how many bars the strategy needs.
+   Prefer a class when the strategy keeps state or has parameters.
    `print()` the values behind each decision (`print(f'rsi={rsi:.1f}')`):
    visual trade diagnostics plots them beside every trade.
 4. Backtest it from a small script that calls

@@ -11,8 +11,63 @@ A strategy file is a Python file. It defines one of:
 - a class with an `on_bar(self, data)` method (instantiated once with no arguments),
 - an object with an `on_bar` method, configured in the file.
 
-A class or object may set `lookback` (bars per window) and define
-`on_progress(done, total)`, which stops the run by returning `True`.
+```python
+import reamer_research as rr
+from reamer_research import ta
+
+def on_bar(data):
+    rsi = ta.RSI(data.close, 14)[-1]
+    print(f'rsi={rsi:.1f}')
+    if data.position() == 0 and rsi < 30:
+        return rr.buy_market(20)
+    if data.position() > 0 and rsi > 55:
+        return rr.close_position()
+```
+
+`on_bar` runs once per bar, after the bar closes. An order it returns is
+eligible from the next bar onward. It returns `None`, one order or action, or
+a list or tuple of them. Anything it prints is stored per bar and plotted
+beside each trade in visual trade diagnostics.
+
+Leave `lookback` unset: the engine finds how many bars the strategy needs. Then
+do not read the length of `data.close` or of an indicator (`if len(data.close) <
+50: return`): the engine chose that length, so the run is refused. To wait for 50
+real bars, write `if data.close[-50] == 0: return`. A
+class or object may define `on_progress(done, total)`, which stops the run by
+returning `True`.
+
+## indicators
+
+`from reamer_research import ta` is TA-Lib: more than 150 indicators under TA-Lib's
+own names, arguments and results. Use it for every standard indicator instead
+of writing the formula.
+
+```python
+sma = ta.SMA(data.close, 20)                              # also EMA, WMA, KAMA, LINEARREG, ...
+macd, signal, hist = ta.MACD(data.close, 12, 26, 9)
+upper, middle, lower = ta.BBANDS(data.close, 20, 2, 2)
+atr = ta.ATR(data.high, data.low, data.close, 14)
+k, d = ta.STOCH(data.high, data.low, data.close)
+highest = ta.MAX(data.high, 20)                           # highest[-2]: the 20 bars before this one
+engulfing = ta.CDLENGULFING(data.open, data.high, data.low, data.close)   # 100, 0 or -100
+smooth = ta.EMA(ta.RSI(data.close, 14), 9)                # an indicator of an indicator
+```
+
+- Each result has one value per bar: `[-1]` this bar, `[-2]` the bar before.
+  A cross up is `fast[-1] > slow[-1] and fast[-2] <= slow[-2]`.
+- Pass whole fields (`data.close`), not slices. The history an indicator needs
+  is read for it, so no lookback and no warm-up check are needed: until enough
+  bars exist its value is NaN, and a comparison with NaN is False.
+- With several tickers: `ta.RSI(data['AAPL'].close, 14)`.
+- `ta.get_functions()` lists every name; `help(ta.RSI)` shows its arguments.
+- Running totals (`OBV`, `AD`) count from the first bar read: compare them with
+  their own earlier values, never with a fixed level. For a session VWAP keep
+  running totals in a class and reset them each day.
+
+Anything `ta` does not have is ordinary numpy on the same arrays. This needs no
+`lookback` either when it slices from the end (`data.high[-21:-1].max()`: the 20
+bars before this one); set `lookback` when it reads the whole window. While the
+window is still filling, its oldest values are 0:
 
 ```python
 import numpy as np
@@ -35,18 +90,13 @@ class AtrBands:
             return rr.sell_market(self.qty, take_profit=mid, stop_loss=px + band)
 ```
 
-`on_bar` runs once per bar, after the bar closes. An order it returns is
-eligible from the next bar onward. It returns `None`, one order or action, or
-a list or tuple of them. Anything it prints (`print(f'rsi={rsi:.1f}')`) is
-stored per bar and plotted beside each trade in visual trade diagnostics.
-
 ## data
 
 Inside `on_bar(data)`, in a one-ticker run:
 
 | Attribute | Meaning |
 |---|---|
-| `data.close`, `open`, `high`, `low` | float64 arrays of length `lookback`; `[-1]` is the bar that just closed, `[0]` the oldest |
+| `data.close`, `open`, `high`, `low` | float64 arrays, as long as the strategy's window; `[-1]` is the bar that just closed, `[0]` the oldest |
 | `data.volume`, `data.notional` | float64 arrays |
 | `data.ts` | this step's time, epoch seconds UTC |
 | `data.position(ticker=None)` | signed position: positive long, negative short, 0.0 flat |
@@ -54,6 +104,7 @@ Inside `on_bar(data)`, in a one-ticker run:
 | `data.open_orders()` | resting orders, with their `order_id`s |
 | `data.action_results()` | how last bar's actions went: `applied`, `reject_reason` |
 | `data.exogenous(ticker)` | latest sidecar value at or before this bar, as bytes, or `None` |
+| `data.flow(ticker=None)` | order flow inside the ticker's last closed bar, as a dict, or `None`; needs an `rr.write_flow` sidecar |
 | `data.tickers` | ticker names |
 
 With several tickers, take a view first: `tv = data['AAPL']`, then `tv.close`,
@@ -141,6 +192,27 @@ str, bytes or anything JSON. Pass `exogenous={'SPY': 'spy.exo.bin'}` to
 backtest; on_bar reads `data.exogenous('SPY')`, the latest value at or before
 the bar, in bytes (`json.loads` it if you wrote JSON). Stamp each value when it
 became available, not the date it describes, or the backtest sees it early.
+A value computed from a whole bar is the exception: key it by that bar's own
+`ts` and pass `rr.BarValues({ts: value})`, or write it with
+`bar_aligned=True`; on_bar reads it once that bar has closed.
+
+Trades (not bars) become tick, volume, dollar or imbalance bars with
+`rr.ActivityBars`, which also returns the buying and selling inside each bar:
+
+```python
+builder = rr.ActivityBars('volume', 500)   # 'tick', 'volume', 'dollar', 'imbalance'
+bars, flow = builder.push(ts_ns, price, size, side)   # arrays, in time order, any length
+sidecar = rr.write_flow('es.flow.exo.bin', bars, flow)
+rr.backtest(on_bar, {'ES': bars}, exogenous={'ES': sidecar})
+```
+
+`push` returns only the bars it finished; call it once per chunk and join the
+results. `side` is +1 where the buyer was the aggressor, -1 the seller, 0 or
+None unknown. `data.flow()` gives a dict of `buy`, `sell`, `unsided`, `delta`
+(buy minus sell), `buy_trades`, `sell_trades` and `side`: `feed`,
+`estimated`, `mixed` or `none`. An estimated side comes from price moves and is
+often wrong about a single trade: tell the user when results rest on it.
+`'dollar'` is price times size and leaves out a futures contract multiplier.
 
 ## results
 
@@ -213,10 +285,10 @@ Rules for an agent around live trading:
 ## install
 
 The MCP server installs the engine with itself (`uvx reamer-research-mcp`).
-Without the server: `pip install reamer-py` (Python 3.9+), or
-`pip install "reamer-py[pandas]"` for DataFrames. Linux x86-64, macOS on
-Apple silicon, Windows x64. No key or sign-up: it runs in Evaluation
-Mode. To use an engine in another environment, set `REAMER_PYTHON` to that
+Without the server: `pip install "reamer-py[ta]"` (Python 3.10+ for `ta`), or
+`pip install "reamer-py[ta,pandas]"` for DataFrames. Linux x86-64, macOS on
+Apple silicon, Windows x64. The 14-day trial started in the Reamer
+Research app covers it on the same machine. To use an engine in another environment, set `REAMER_PYTHON` to that
 environment's `python` in the server's config. The full kit
 (https://reamerlabs.com/download) adds the C++ wrapper, the C ABI, data
 fetchers, the paper broker and relay receiver, and `reamer-license`.

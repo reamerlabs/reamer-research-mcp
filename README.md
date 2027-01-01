@@ -12,13 +12,15 @@ costs, then trades it live at your broker, under limits you set.
 This server brings the same C++ core into the MCP client you already use.
 Your AI assistant writes a strategy file, backtests it on your bars, reads
 every closed trade, runs Monte Carlo and opens the run in visual trade
-diagnostics, all on your own machine.
+diagnostics, all on your own machine. Ask for RSI, MACD, ATR or any of more
+than 150 indicators by name: they come from the open-source library TA-Lib,
+and each reads the bars it needs by itself.
 
 For the full app, with the chat beside Strategy, Data, Analysis,
 Backtest, Trade diagnostics and Live tabs, install it from
-[reamerlabs.com/download](https://reamerlabs.com/download). It drives Claude
-Code, Codex, Gemini CLI, Cursor or OpenCode
-([app docs](https://reamerlabs.com/docs/research-app)).
+[reamerlabs.com/download](https://reamerlabs.com/download). Sign in there with
+ChatGPT, free plan included, or connect Claude Code, Cursor, Gemini CLI or
+OpenCode ([app docs](https://reamerlabs.com/docs/research-app)).
 
 Works with Claude Code, Claude Desktop, Cursor and any client that speaks MCP
 over stdio.
@@ -147,8 +149,9 @@ Ask your assistant:
 
 Without a licence, each backtest runs on one ticker over at most 500 bars,
 and live trading is off. A run past a
-limit returns an error that names the limit. The Reamer Research app starts a
-free 14-day trial that lifts every backtest limit. A
+limit returns an error that names the limit. The free 14-day trial lifts every
+backtest limit: start it in the Reamer Research app with one click, no card
+and no email, and it covers this server on the same computer. A
 [Reamer Research licence](https://reamerlabs.com/pricing) is $20 per seat per
 month and removes every limit; activate it once per machine with
 `bin/reamer-license` from the [full kit](https://reamerlabs.com/download), and
